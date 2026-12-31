@@ -1,0 +1,26 @@
+# Build output
+/build/
+/out/
+build-*/
+cmake-build-*/
+
+# FetchContent / CMake caches that may land outside build/
+/_deps/
+CMakeCache.txt
+CMakeFiles/
+CMakeUserPresets.json
+
+# Generated fixtures (produced by dumpscore_make_fixtures at build/test time)
+/fixtures/
+
+# Generated analysis artifacts from running the tool locally
+*.rebuilt.bin
+report.json
+report.md
+/scratch/
+
+# Editor / OS noise
+.vscode/
+.idea/
+*.swp
+.DS_Store

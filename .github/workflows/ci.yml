@@ -1,0 +1,62 @@
+# SPDX-License-Identifier: MIT
+name: ci
+
+# Build/test runs for code changes. Doc-only commits are skipped via
+# paths-ignore (they need no build).
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths-ignore:
+      - '**.md'
+      - 'RE/**'
+      - 'docs/**'
+      - '.gitignore'
+      - '.clang-format'
+      - 'LICENSE'
+  pull_request:
+    paths-ignore:
+      - '**.md'
+      - 'RE/**'
+      - 'docs/**'
+      - '.gitignore'
+      - '.clang-format'
+      - 'LICENSE'
+
+jobs:
+  build-test:
+    name: build + test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Ninja
+        uses: seanmiddleditch/gha-setup-ninja@v5
+
+      # On Windows, make MSVC (cl.exe) available for the Ninja generator.
+      - name: Set up MSVC (Windows)
+        if: runner.os == 'Windows'
+        uses: ilammy/msvc-dev-cmd@v1
+
+      - name: Configure
+        run: cmake --preset ninja-release
+
+      - name: Build (warnings are errors)
+        run: cmake --build --preset ninja-release
+
+      - name: Test
+        run: ctest --preset ninja-release
+
+  format:
+    name: clang-format
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check formatting
+        run: |
+          files=$(find include src tests -type f \( -name '*.cpp' -o -name '*.h' \) ! -name 'version.h.in')
+          clang-format --dry-run --Werror $files
